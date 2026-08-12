@@ -1,0 +1,19 @@
+SYSTEM OVERVIEW:
+Name: Emm Clients Management System
+Tech Stack: Laravel 13, PHP 8.3+, Bootstrap 5.3 + Bootstrap Icons (100% Free Stack),MySQL.
+
+FREE STACK CONSTRAINT:
+- Zero paid APIs or libraries. Use free open-source packages: `barryvdh/laravel-dompdf` for PDF generation, native Laravel Queue/Cron for scheduling, native Mailables with SMTP.
+
+CUSTOM AUTHENTICATION & RICH SECURITY MANDATES:
+- Auth: Custom session-based Authentication Engine (No Fortify, No Breeze, No Jetstream).
+- Password Security: Hashing via `Hash::make()` (Argon2id/Bcrypt with cost factor 12). Strict validation (min 12 chars, upper, lower, numbers, special characters).
+- Session Protection: Enforce `session()->regenerate()` on login to eliminate Session Fixation. Implement session fingerprinting (IP address + User-Agent validation on every request).
+- Anti-Brute Force: Throttle login attempts using `Illuminate\Support\Facades\RateLimiter` (max 5 failed attempts per IP per minute).
+- Authorization & RBAC: Custom RBAC middleware (`CheckCustomAuth`, `CheckRole:super_admin`) and Laravel Authorization Policies on every route.
+- Security Headers: Enforce CSP, HSTS, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`.
+- Data Protection: Encrypt sensitive attributes using `Crypt::encryptString()`. Use strict parameter binding for Eloquent to prevent SQL Injection. XSS escaping via Blade `{{ }}`. SoftDeletes on all major models.
+
+UI DESIGN SYSTEM (BOOTSTRAP 5 - MODERN & ENTERPRISE):
+- Framework: Bootstrap 5.3 (Light/Dark responsive utilities) + Bootstrap Icons (`bi-*`).
+- Layout: Modern admin dashboard layout with clean side navigation or compact navbar, card components (`card border-0 shadow-sm rounded-3`), sleek subtle badges (`badge bg-danger-subtle text-danger border border-danger-subtle`), and crisp tables (`table table-hover align-middle`).

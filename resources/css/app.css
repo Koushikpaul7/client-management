@@ -1,0 +1,76 @@
+:root {
+  /* eMythMakers Brand Palette */
+  --emm-navy-deep: #0b132b;
+  --emm-navy-surface: #1c2541;
+  --emm-green-accent: #10b981;
+  --emm-green-hover: #059669;
+  --emm-green-subtle: #d1fae5;
+  --emm-green-text: #047857;
+
+  --bs-body-line-height: 1.4;
+}
+
+[data-bs-theme="light"] {
+  --emm-bg-main: #f8fafc;
+  --emm-card-bg: #ffffff;
+  --emm-card-border: #e2e8f0;
+  --emm-text-main: #0f172a;
+  --emm-text-muted: #64748b;
+  --bs-body-bg: #f8fafc;
+  --bs-body-color: #0f172a;
+}
+
+[data-bs-theme="dark"] {
+  --emm-bg-main: #0f172a;
+  --emm-card-bg: #1e293b;
+  --emm-card-border: #334155;
+  --emm-text-main: #f8fafc;
+  --emm-text-muted: #94a3b8;
+  --bs-body-bg: #0f172a;
+  --bs-body-color: #f8fafc;
+}
+
+/* Base Overrides - Mandatory Line-Height 1.4 */
+body, p, span, div, td, th, a, h1, h2, h3, h4, h5, h6, input, select, textarea, button, label, .badge {
+  line-height: 1.4 !important;
+}
+
+body {
+  background-color: var(--bs-body-bg) !important;
+  color: var(--bs-body-color) !important;
+  font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif;
+}
+
+/* Brand Navbar Header */
+.emm-header, .emm-navbar {
+  background-color: var(--emm-navy-deep) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Custom Emerald Primary Buttons */
+.btn-emm-primary, .btn-brand {
+  background-color: var(--emm-green-accent);
+  color: #ffffff;
+  font-weight: 600;
+  border: none;
+  transition: all 0.2s ease-in-out;
+}
+.btn-emm-primary:hover, .btn-brand:hover {
+  background-color: var(--emm-green-hover);
+  color: #ffffff;
+}
+
+/* Subtle Emerald Badges */
+.badge-emm-green {
+  background-color: var(--emm-green-subtle);
+  color: var(--emm-green-text);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+/* Floating Cards */
+.card-emm, .card-dashboard {
+  background-color: var(--emm-card-bg) !important;
+  border: 1px solid var(--emm-card-border) !important;
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 3px 0 rgba(11, 19, 43, 0.03), 0 1px 2px 0 rgba(11, 19, 43, 0.02);
+}

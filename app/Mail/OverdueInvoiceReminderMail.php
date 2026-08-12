@@ -1,0 +1,71 @@
+<?php
+
+namespace App\Mail;
+
+use App\Models\Invoice;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Attachment;
+use Illuminate\Mail\Mailables\Content;
+use Illuminate\Mail\Mailables\Envelope;
+use Illuminate\Queue\SerializesModels;
+
+class OverdueInvoiceReminderMail extends Mailable implements ShouldQueue
+{
+    use Queueable, SerializesModels;
+
+    /**
+     * Create a new message instance.
+     */
+    public function __construct(
+        public Invoice $invoice
+    ) {}
+
+    /**
+     * Get the message envelope.
+     */
+    public function envelope(): Envelope
+    {
+        return new Envelope(
+            subject: "OVERDUE NOTICE: Payment Required for Invoice #{$this->invoice->invoice_number}",
+        );
+    }
+
+    /**
+     * Get the message content definition.
+     */
+    public function content(): Content
+    {
+        return new Content(
+            view: 'emails.overdue_invoice',
+            with: [
+                'invoice' => $this->invoice,
+            ],
+        );
+    }
+
+    /**
+     * Get the attachments for the message.
+     *
+     * @return array<int, Attachment>
+     */
+    public function attachments(): array
+    {
+        $this->invoice->load(['client', 'items.order', 'payments.createdByUser']);
+
+        $pdfOutput = Pdf::loadView('invoices.pdf', [
+            'invoice' => $this->invoice,
+            'client' => $this->invoice->client,
+            'items' => $this->invoice->items,
+            'payments' => $this->invoice->payments,
+            'balance' => max(0, $this->invoice->total_amount - $this->invoice->paid_amount),
+        ])->output();
+
+        return [
+            Attachment::fromData(fn () => $pdfOutput, "Invoice_{$this->invoice->invoice_number}.pdf")
+                ->withMime('application/pdf'),
+        ];
+    }
+}

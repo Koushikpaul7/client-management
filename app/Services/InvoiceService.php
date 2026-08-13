@@ -9,6 +9,12 @@ use Illuminate\Support\Facades\DB;
 
 class InvoiceService
 {
+    public function __construct(protected PaymentService $paymentService) {}
+
+    /**
+     * Generate the next sequential invoice number for the current year.
+     * Example: INV-2026-0001
+     */
     /**
      * Generate the next sequential invoice number for the current year.
      * Example: INV-2026-0001
@@ -18,28 +24,39 @@ class InvoiceService
         $year = date('Y');
         $prefix = "INV-{$year}-";
 
-        $latestInvoice = Invoice::where('invoice_number', 'like', "{$prefix}%")
+        $latestInvoice = Invoice::withTrashed()
+            ->where('invoice_number', 'like', "{$prefix}%")
             ->orderBy('id', 'desc')
             ->first();
 
-        if (! $latestInvoice) {
-            return "{$prefix}0001";
+        $seq = 1;
+        if ($latestInvoice) {
+            $lastSeq = (int) substr($latestInvoice->invoice_number, -4);
+            $seq = $lastSeq + 1;
         }
 
-        $lastSeq = (int) substr($latestInvoice->invoice_number, -4);
-        $nextSeq = str_pad((string) ($lastSeq + 1), 4, '0', STR_PAD_LEFT);
+        do {
+            $nextSeq = str_pad((string) $seq, 4, '0', STR_PAD_LEFT);
+            $candidate = "{$prefix}{$nextSeq}";
+            $exists = Invoice::withTrashed()->where('invoice_number', $candidate)->exists();
+            if ($exists) {
+                $seq++;
+            }
+        } while ($exists);
 
-        return "{$prefix}{$nextSeq}";
+        return $candidate;
     }
 
     /**
-     * Create a single or consolidated multi-service invoice with locked item pricing.
+     * Create a single or consolidated multi-service invoice with locked item pricing,
+     * with optional initial payment recording.
      *
      * @param  array<int, array{order_id?: int|null, description: string, amount: float}>  $items
+     * @param  array{amount_paid?: float|null, payment_method?: string|null, transaction_reference?: string|null, payment_date?: string|null}|null  $initialPayment
      */
-    public function createInvoice(Client $client, array $items, string $dueDate): Invoice
+    public function createInvoice(Client $client, array $items, string $dueDate, ?array $initialPayment = null): Invoice
     {
-        return DB::transaction(function () use ($client, $items, $dueDate) {
+        return DB::transaction(function () use ($client, $items, $dueDate, $initialPayment) {
             $invoiceNumber = $this->generateInvoiceNumber();
 
             $totalAmount = array_reduce($items, fn ($sum, $item) => $sum + (float) $item['amount'], 0.0);
@@ -60,6 +77,17 @@ class InvoiceService
                     'description' => $itemData['description'],
                     'amount' => $itemData['amount'],
                 ]);
+            }
+
+            if (! empty($initialPayment['amount_paid']) && (float) $initialPayment['amount_paid'] > 0) {
+                $this->paymentService->recordPayment(
+                    $invoice,
+                    (float) $initialPayment['amount_paid'],
+                    $initialPayment['payment_method'] ?? 'bank_transfer',
+                    $initialPayment['transaction_reference'] ?? null,
+                    $initialPayment['payment_date'] ?? null,
+                    session('user_id')
+                );
             }
 
             return $invoice;

@@ -15,7 +15,7 @@ class OrderService
      */
     public function recalculateStatus(Order $order): Order
     {
-        if ($order->status === 'cancelled') {
+        if ($order->status === 'cancelled' || $order->status === 'suspended') {
             return $order;
         }
 

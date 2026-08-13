@@ -207,6 +207,7 @@
             <thead>
                 <tr>
                     <th>Payment Date</th>
+                    <th>Target Service(s)</th>
                     <th>Method</th>
                     <th>Reference</th>
                     <th style="text-align: right;">Amount Paid ($)</th>
@@ -216,6 +217,7 @@
                 @foreach($payments as $p)
                 <tr>
                     <td>{{ $p->payment_date ? $p->payment_date->format('M d, Y H:i') : 'N/A' }}</td>
+                    <td>{{ $invoice->items->map(fn($i) => $i->order->service_name ?? $i->description)->implode(', ') }}</td>
                     <td style="text-transform: uppercase;">{{ str_replace('_', ' ', $p->payment_method) }}</td>
                     <td>{{ $p->transaction_reference ?? 'N/A' }}</td>
                     <td style="text-align: right; color: #16a34a; font-weight: bold;">${{ number_format($p->amount_paid, 2) }}</td>

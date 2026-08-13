@@ -67,4 +67,28 @@ class Client extends Model
     {
         return $this->hasMany(MailLog::class);
     }
+
+    /**
+     * Calculate total unpaid dues for the client.
+     * Total Billable = max(Total Non-Cancelled Orders Amount, Total Invoices Amount).
+     * Total Paid = sum of amount_paid across client's invoice payments.
+     */
+    public function getUnpaidDuesAttribute(): float
+    {
+        $ordersTotal = (float) ($this->relationLoaded('orders')
+            ? $this->orders->where('status', '!=', 'cancelled')->sum('amount')
+            : $this->orders()->where('status', '!=', 'cancelled')->sum('amount'));
+
+        $invoicesTotal = (float) ($this->relationLoaded('invoices')
+            ? $this->invoices->sum('total_amount')
+            : $this->invoices()->sum('total_amount'));
+
+        $totalBillable = max($ordersTotal, $invoicesTotal);
+
+        $totalPaid = (float) Payment::whereHas('invoice', function ($q) {
+            $q->where('client_id', $this->id);
+        })->sum('amount_paid');
+
+        return max(0.0, $totalBillable - $totalPaid);
+    }
 }

@@ -8,6 +8,7 @@ use App\Models\Invoice;
 use App\Models\Order;
 use App\Services\ActivityLogger;
 use App\Services\InvoiceService;
+use App\Services\MailService;
 use App\Services\PdfInvoiceService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,7 +19,8 @@ class InvoiceController extends Controller
 {
     public function __construct(
         protected InvoiceService $invoiceService,
-        protected PdfInvoiceService $pdfInvoiceService
+        protected PdfInvoiceService $pdfInvoiceService,
+        protected MailService $mailService
     ) {}
 
     /**
@@ -76,16 +78,27 @@ class InvoiceController extends Controller
     {
         $client = Client::findOrFail($request->client_id);
 
+        $initialPayment = $request->filled('amount_paid') ? [
+            'amount_paid' => (float) $request->amount_paid,
+            'payment_method' => $request->payment_method ?? 'bank_transfer',
+            'transaction_reference' => $request->transaction_reference,
+            'payment_date' => $request->payment_date,
+        ] : null;
+
         $invoice = $this->invoiceService->createInvoice(
             $client,
             $request->items,
-            $request->due_date
+            $request->due_date,
+            $initialPayment
         );
+
+        $this->mailService->sendInvoiceReceipt($invoice, $invoice->payments->first());
 
         ActivityLogger::log('invoice_created', 'Invoice', $invoice->id, [
             'invoice_number' => $invoice->invoice_number,
             'client_id' => $invoice->client_id,
             'total_amount' => $invoice->total_amount,
+            'initial_paid_amount' => $request->amount_paid ?? 0.00,
         ]);
 
         return redirect()->route('invoices.show', $invoice)

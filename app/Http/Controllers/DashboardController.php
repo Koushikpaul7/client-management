@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Client;
-use App\Models\Invoice;
 use App\Models\Order;
 use App\Services\OrderService;
 use Illuminate\Http\Request;
@@ -24,8 +23,7 @@ class DashboardController extends Controller
         $today = Carbon::today();
 
         // 1. Executive KPI Metrics
-        $unpaidInvoices = Invoice::whereIn('status', ['unpaid', 'partially_paid', 'overdue'])->get();
-        $outstandingDues = $unpaidInvoices->sum(fn ($inv) => max(0, $inv->total_amount - $inv->paid_amount));
+        $outstandingDues = Client::all()->sum(fn ($c) => $c->unpaid_dues);
 
         $expiringServicesCount = Order::where('status', 'active')
             ->where('billing_cycle', '!=', 'one_time')

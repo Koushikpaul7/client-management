@@ -53,6 +53,42 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Optional Initial Payment Card -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-transparent py-3">
+                    <h5 class="fw-bold mb-0"><i class="bi bi-wallet2 me-2 text-success"></i>Record Initial Payment (Optional)</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Initial Paid Amount ($)</label>
+                        <input type="number" step="0.01" min="0" name="amount_paid" class="form-control" value="{{ old('amount_paid') }}" placeholder="e.g. 200.00">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Payment Method</label>
+                        <select name="payment_method" class="form-select">
+                            <option value="bank_transfer" {{ old('payment_method') === 'bank_transfer' ? 'selected' : '' }}>Bank Transfer</option>
+                            <option value="credit_card" {{ old('payment_method') === 'credit_card' ? 'selected' : '' }}>Credit Card</option>
+                            <option value="cash" {{ old('payment_method') === 'cash' ? 'selected' : '' }}>Cash</option>
+                            <option value="bkash" {{ old('payment_method') === 'bkash' ? 'selected' : '' }}>bKash</option>
+                            <option value="nagad" {{ old('payment_method') === 'nagad' ? 'selected' : '' }}>Nagad</option>
+                            <option value="paypal" {{ old('payment_method') === 'paypal' ? 'selected' : '' }}>PayPal</option>
+                            <option value="custom" {{ old('payment_method') === 'custom' ? 'selected' : '' }}>Other / Custom</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Transaction Reference</label>
+                        <input type="text" name="transaction_reference" class="form-control" value="{{ old('transaction_reference') }}" placeholder="e.g. TRX-998811">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Payment Date</label>
+                        <input type="date" name="payment_date" class="form-control" value="{{ old('payment_date', date('Y-m-d')) }}">
+                    </div>
+                </div>
+            </div>
         </div>
 
         <div class="col-lg-8">

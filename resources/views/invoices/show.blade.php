@@ -149,6 +149,7 @@
             <thead>
                 <tr>
                     <th>Payment Date</th>
+                    <th>Target Service(s)</th>
                     <th>Method</th>
                     <th>Reference</th>
                     <th>Amount Paid</th>
@@ -160,6 +161,13 @@
                 @forelse($invoice->payments as $payment)
                 <tr>
                     <td>{{ $payment->payment_date ? $payment->payment_date->format('M d, Y H:i') : 'N/A' }}</td>
+                    <td>
+                        @foreach($invoice->items as $item)
+                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle me-1">
+                                <i class="bi bi-box-seam me-1"></i>{{ $item->order->service_name ?? $item->description }}
+                            </span>
+                        @endforeach
+                    </td>
                     <td><span class="badge bg-light text-dark border text-uppercase">{{ str_replace('_', ' ', $payment->payment_method) }}</span></td>
                     <td><code>{{ $payment->transaction_reference ?? 'N/A' }}</code></td>
                     <td class="fw-bold text-success">BDT {{ number_format($payment->amount_paid, 2) }}</td>
@@ -176,7 +184,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="6" class="text-center py-3 text-muted fs-7">No payments recorded against this invoice yet.</td>
+                    <td colspan="7" class="text-center py-3 text-muted fs-7">No payments recorded against this invoice yet.</td>
                 </tr>
                 @endforelse
             </tbody>
@@ -196,6 +204,16 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body pt-3">
+                    <div class="mb-3 p-3 rounded bg-light border">
+                        <label class="form-label extra-small text-secondary fw-semibold mb-1">Target Service(s)</label>
+                        <div>
+                            @foreach($invoice->items as $item)
+                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle me-1 fs-7">
+                                    <i class="bi bi-box-seam me-1"></i>{{ $item->order->service_name ?? $item->description }} (BDT {{ number_format($item->amount, 2) }})
+                                </span>
+                            @endforeach
+                        </div>
+                    </div>
                     <div class="mb-3">
                         <label class="form-label small fw-semibold">Amount Paid (BDT) <span class="text-danger">*</span></label>
                         <input type="number" step="0.01" name="amount_paid" class="form-control" value="{{ old('amount_paid', max(0, $invoice->total_amount - $invoice->paid_amount)) }}" max="{{ max(0, $invoice->total_amount - $invoice->paid_amount) }}" required>

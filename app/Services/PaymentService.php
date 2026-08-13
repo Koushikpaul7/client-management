@@ -25,13 +25,15 @@ class PaymentService
         ?int $userId = null
     ): Payment {
         return DB::transaction(function () use ($invoice, $amountPaid, $paymentMethod, $transactionRef, $paymentDate, $userId) {
+            $creatorId = $userId ?? session('user_id') ?? User::first()?->id;
+
             $payment = Payment::create([
                 'invoice_id' => $invoice->id,
                 'amount_paid' => $amountPaid,
                 'payment_method' => $paymentMethod,
                 'transaction_reference' => $transactionRef,
                 'payment_date' => $paymentDate ?? now(),
-                'created_by_user_id' => $userId ?? session('user_id'),
+                'created_by_user_id' => $creatorId,
             ]);
 
             $newPaidTotal = (float) $invoice->payments()->sum('amount_paid');

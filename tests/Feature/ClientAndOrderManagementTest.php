@@ -3,8 +3,10 @@
 use App\Models\Client;
 use App\Models\CustomField;
 use App\Models\Invoice;
+use App\Models\InvoiceItem;
 use App\Models\Order;
 use App\Models\OrderCustomValue;
+use App\Models\Payment;
 use App\Models\User;
 use App\Services\OrderService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -88,14 +90,28 @@ test('client operations CRUD and profile view with unpaid dues calculation', fun
     expect($client)->not->toBeNull();
     $storeResponse->assertRedirect(route('clients.show', $client));
 
-    // Create an unpaid invoice
-    Invoice::create([
+    // Create an unpaid invoice with invoice item and payment record
+    $invoice = Invoice::create([
         'client_id' => $client->id,
         'invoice_number' => 'INV-TEST-001',
         'total_amount' => 1000.00,
         'paid_amount' => 200.00,
         'status' => 'partially_paid',
         'due_date' => Carbon::today()->addDays(7),
+    ]);
+
+    InvoiceItem::create([
+        'invoice_id' => $invoice->id,
+        'description' => 'Global Tech Maintenance',
+        'amount' => 1000.00,
+    ]);
+
+    Payment::create([
+        'invoice_id' => $invoice->id,
+        'amount_paid' => 200.00,
+        'payment_method' => 'bank_transfer',
+        'payment_date' => now(),
+        'created_by_user_id' => $this->user->id,
     ]);
 
     // View profile

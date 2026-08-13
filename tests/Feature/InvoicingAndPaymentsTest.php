@@ -1,12 +1,15 @@
 <?php
 
+use App\Mail\InvoiceReceiptMail;
 use App\Models\Client;
 use App\Models\Invoice;
+use App\Models\MailLog;
 use App\Models\Order;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 
 uses(RefreshDatabase::class);
 
@@ -154,4 +157,38 @@ test('can generate and stream PDF for an invoice', function () {
     $response = $this->get(route('invoices.pdf', $invoice));
     $response->assertStatus(200);
     $response->assertHeader('content-type', 'application/pdf');
+});
+
+test('dispatches invoice receipt email with attached PDF when invoice or payment is created', function () {
+    Mail::fake();
+
+    $client = Client::create([
+        'name' => 'Email Receipt Client',
+        'email' => 'receipt@test.com',
+        'status' => 'active',
+    ]);
+
+    $response = $this->post(route('invoices.store'), [
+        'client_id' => $client->id,
+        'due_date' => Carbon::today()->addDays(14)->format('Y-m-d'),
+        'items' => [
+            [
+                'description' => 'Consulting Service',
+                'amount' => 500.00,
+            ],
+        ],
+        'amount_paid' => 200.00,
+        'payment_method' => 'bank_transfer',
+    ]);
+
+    $invoice = Invoice::where('client_id', $client->id)->first();
+    expect($invoice)->not->toBeNull();
+
+    Mail::assertQueued(InvoiceReceiptMail::class, function ($mail) {
+        return $mail->hasTo('receipt@test.com');
+    });
+
+    $log = MailLog::where('client_id', $client->id)->first();
+    expect($log)->not->toBeNull()
+        ->and($log->recipient_email)->toBe('receipt@test.com');
 });

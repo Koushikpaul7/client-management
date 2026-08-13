@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreClientRequest;
 use App\Http\Requests\UpdateClientRequest;
 use App\Models\Client;
-use App\Models\Invoice;
 use App\Models\Payment;
 use App\Services\ActivityLogger;
 use Illuminate\Http\RedirectResponse;
@@ -64,16 +63,12 @@ class ClientController extends Controller
         $client->load(['orders', 'invoices.items', 'invoices.payments', 'mailLogs']);
 
         // Calculate total unpaid dues
-        $unpaidInvoices = Invoice::where('client_id', $client->id)
-            ->whereIn('status', ['unpaid', 'partially_paid', 'overdue'])
-            ->get();
-
-        $totalUnpaidDues = $unpaidInvoices->sum(fn ($inv) => $inv->total_amount - $inv->paid_amount);
+        $totalUnpaidDues = $client->unpaid_dues;
 
         // Fetch payment history for client invoices
         $invoiceIds = $client->invoices->pluck('id');
         $paymentHistory = Payment::whereIn('invoice_id', $invoiceIds)
-            ->with(['invoice', 'createdByUser'])
+            ->with(['invoice.items.order', 'createdByUser'])
             ->latest('payment_date')
             ->get();
 

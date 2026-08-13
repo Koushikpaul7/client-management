@@ -9,6 +9,7 @@ use App\Models\CustomField;
 use App\Models\Order;
 use App\Models\OrderCustomValue;
 use App\Services\ActivityLogger;
+use App\Services\MailService;
 use App\Services\OrderService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -18,7 +19,10 @@ use Illuminate\View\View;
 
 class OrderController extends Controller
 {
-    public function __construct(protected OrderService $orderService) {}
+    public function __construct(
+        protected OrderService $orderService,
+        protected MailService $mailService
+    ) {}
 
     /**
      * Display a listing of orders.
@@ -81,6 +85,8 @@ class OrderController extends Controller
         if ($request->has('custom_fields') && is_array($request->custom_fields)) {
             $this->orderService->saveCustomValues($order, $request->custom_fields);
         }
+
+        $this->mailService->sendOrderConfirmation($order);
 
         ActivityLogger::log('order_created', 'Order', $order->id, [
             'service_name' => $order->service_name,

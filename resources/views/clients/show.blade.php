@@ -164,6 +164,7 @@
             <thead class="table-light">
                 <tr>
                     <th>Invoice #</th>
+                    <th>Target Service(s)</th>
                     <th>Payment Date</th>
                     <th>Payment Method</th>
                     <th>Transaction Ref</th>
@@ -175,6 +176,13 @@
                 @forelse($paymentHistory as $payment)
                 <tr>
                     <td class="fw-semibold">#{{ $payment->invoice->invoice_number }}</td>
+                    <td>
+                        @foreach($payment->invoice->items as $item)
+                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle me-1">
+                                <i class="bi bi-box-seam me-1"></i>{{ $item->order->service_name ?? $item->description }}
+                            </span>
+                        @endforeach
+                    </td>
                     <td>{{ $payment->payment_date ? $payment->payment_date->format('M d, Y H:i') : 'N/A' }}</td>
                     <td><span class="badge bg-light text-dark border text-uppercase">{{ str_replace('_', ' ', $payment->payment_method) }}</span></td>
                     <td><code>{{ $payment->transaction_reference ?? 'N/A' }}</code></td>
@@ -183,7 +191,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="6" class="text-center py-3 text-secondary">No payment history records found for this client.</td>
+                    <td colspan="7" class="text-center py-3 text-secondary">No payment history records found for this client.</td>
                 </tr>
                 @endforelse
             </tbody>

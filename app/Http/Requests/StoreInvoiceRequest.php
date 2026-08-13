@@ -20,6 +20,10 @@ class StoreInvoiceRequest extends FormRequest
             'items.*.order_id' => ['nullable', 'exists:orders,id'],
             'items.*.description' => ['required', 'string', 'max:255'],
             'items.*.amount' => ['required', 'numeric', 'min:0.01'],
+            'amount_paid' => ['nullable', 'numeric', 'min:0'],
+            'payment_method' => ['nullable', 'string', 'in:bank_transfer,credit_card,cash,bkash,nagad,paypal,custom'],
+            'transaction_reference' => ['nullable', 'string', 'max:255'],
+            'payment_date' => ['nullable', 'date'],
         ];
     }
 }
